@@ -1,0 +1,5 @@
+Thư viện đi kèm (chạy offline, không cần internet):
+- marked 18.0.10        MIT          https://github.com/markedjs/marked
+- DOMPurify            Apache-2.0 / MPL-2.0  https://github.com/cure53/DOMPurify
+- KaTeX 0.16.47        MIT          https://github.com/KaTeX/KaTeX
+- highlight.js 11.12.0 BSD-3-Clause https://github.com/highlightjs/highlight.js (bản rút gọn: python, bash, json, yaml, powershell, markdown)

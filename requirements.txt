@@ -1,0 +1,8 @@
+# Giai đoạn 1 (tuần 1–8). Các thư viện khác sẽ thêm dần khi cần.
+numpy>=1.26.0
+matplotlib
+opencv-python>=4.9.0
+pillow
+jupyter
+ipykernel
+# PyTorch: cài theo hướng dẫn ở pytorch.org (chọn bản CPU hoặc CUDA hợp với máy)
