@@ -257,7 +257,28 @@ const parseISO = s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||"");return m?new
 const vnDate = d=>`${["Chủ Nhật","Thứ Hai","Thứ Ba","Thứ Tư","Thứ Năm","Thứ Sáu","Thứ Bảy"][d.getDay()]} ${String(d.getDate()).padStart(2,"0")}/${String(d.getMonth()+1).padStart(2,"0")}`;
 function weekOf(d){ if(d<START) return 0; if(d<WEEK2) return 1; return 2+Math.floor((d-WEEK2)/(7*DAY)); }
 const today = new Date(); today.setHours(0,0,0,0);
-const store = {get(k,f){try{const v=localStorage.getItem(k);return v==null?f:JSON.parse(v)}catch(e){return f}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+/* Lưu trữ: localStorage cho mọi thứ; riêng tiến độ ôn thẻ ("wiki-cards") đồng bộ với
+   server.py (SQLite) khi trang được mở qua http://. Mở bằng file:// thì chỉ dùng localStorage. */
+const local = {get(k,f){try{const v=localStorage.getItem(k);return v==null?f:JSON.parse(v)}catch(e){return f}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let SERVER_CARDS = null;
+if (location.protocol.startsWith("http")) {
+  try { const x=new XMLHttpRequest(); x.open("GET","api/cards",false); x.send();
+        if (x.status===200) SERVER_CARDS = JSON.parse(x.responseText); } catch(e) {}
+}
+function pushCards(ch){ if(Object.keys(ch).length) fetch("api/cards",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(ch),keepalive:true}).catch(()=>{}); }
+if (SERVER_CARDS && !Object.keys(SERVER_CARDS).length) {   // lần đầu: chuyển tiến độ cũ từ trình duyệt lên server
+  const old = local.get("wiki-cards", {}); if (Object.keys(old).length) { SERVER_CARDS = old; pushCards(old); }
+}
+const store = {
+  get(k,f){ if(k==="wiki-cards" && SERVER_CARDS) return JSON.parse(JSON.stringify(SERVER_CARDS)); return local.get(k,f); },
+  set(k,v){
+    if(k==="wiki-cards" && SERVER_CARDS){   // chỉ gửi các thẻ vừa đổi để điện thoại và máy tính không ghi đè nhau
+      const ch={}; for(const id in v){const a=v[id],b=SERVER_CARDS[id]; if(!b||a.box!==b.box||a.due!==b.due) ch[id]=a;}
+      SERVER_CARDS = JSON.parse(JSON.stringify(v)); pushCards(ch);
+    }
+    local.set(k,v);
+  }
+};
 
 /* ---------- backlinks ---------- */
 const BACK = {};
